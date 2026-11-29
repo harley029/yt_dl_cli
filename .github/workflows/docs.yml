@@ -3,7 +3,7 @@ name: Build & Deploy Sphinx Docs
 on:
   push:
     branches:
-      - main  # или другая ветка, которую ты используешь
+      - main
 
 permissions:
   contents: write
@@ -19,7 +19,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'  # или твоя версия
+          python-version: '3.11'
 
       - name: Install dependencies
         run: |
