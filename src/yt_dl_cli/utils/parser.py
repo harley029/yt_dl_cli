@@ -20,9 +20,9 @@ internationalization framework to provide a seamless user experience.
 Example:
     Basic usage from command line:
 
-    $ python -m yt_dl_cli -f urls.txt -d ./downloads -w 4 -q 720
-    $ python -m yt_dl_cli --urls "https://youtube.com/watch?v=xyz" -a
-    $ python -m yt_dl_cli --file links.txt --workers 3 --quality best
+    $ yt-dl-cli -f urls.txt -d ./downloads -w 4 -q 720
+    $ yt-dl-cli --urls "https://youtube.com/watch?v=xyz" -a
+    $ yt-dl-cli --file links.txt --workers 3 --quality best
 
 Dependencies:
     - argparse: Standard library argument parsing
@@ -75,21 +75,21 @@ def parse_arguments() -> Config:
                         will be created if it doesn't exist. Can be relative
                         or absolute path. Default: "downloads"
 
-        -w, --workers (int): Maximum number of concurrent download workers.
+        -w, --workers (int): Maximum number of concurrent download workers (max 10).
                             Higher values may improve download speed but
                             consume more system resources. Default: 2
 
         -q, --quality (str): Preferred video quality for downloads.
-                            Options: "best", "worst", "720", "480", "360"
+                            Options: "best", "worst", "1080", "720", "480", "360"
                             Default: "best"
 
         -a, --audio-only (flag): When present, downloads only the audio
                                 track instead of video. Useful for music
                                 or podcast content.
 
-        --urls (List[str]): Direct list of URLs to download. When provided,
-                           this option overrides the --file option completely.
-                           Multiple URLs can be specified separated by spaces.
+        --urls: URLs to use instead of reading file contents. The --file value,
+                 including its default links.txt, is still validated during argument parsing.
+                 A missing or empty file causes an argument parsing error. 
 
     File Format:
         URL files should contain one URL per line. The following format
