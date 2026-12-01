@@ -21,11 +21,11 @@ Key Features:
 Example:
     Basic usage of messages and console output:
 
-    >>> from messages import Messages, console_printer
+    >>> from yt_dl_cli.i18n.messages import Messages
     >>>
     >>> # Display a configuration error
     >>> error_msg = Messages.Config.INVALID_WORKERS(workers=0)
-    >>> console_printer.printout("red", error_msg)
+    >>> print(error_msg)
     >>>
     >>> # Display download progress
     >>> start_msg = Messages.Core.START_DOWNLOAD(title="Example Video")
