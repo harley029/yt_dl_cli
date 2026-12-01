@@ -317,7 +317,6 @@ class VideoDownloader:
             >>> config = Config(
             ...     save_dir="/downloads",
             ...     quality="720p",
-            ...     format="mp4",
             ...     max_concurrent=3
             ... )
             >>> downloader = VideoDownloader(config=config)
