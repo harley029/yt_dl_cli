@@ -1462,11 +1462,11 @@ actually needed, ensuring the correct locale is used.</p>
 </ul>
 </dd>
 <dt>Example:</dt><dd><p>Basic usage of messages and console output:</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">messages</span><span class="w"> </span><span class="kn">import</span> <span class="n">Messages</span><span class="p">,</span> <span class="n">console_printer</span>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">yt_dl_cli.i18n.messages</span><span class="w"> </span><span class="kn">import</span> <span class="n">Messages</span>
 <span class="gp">&gt;&gt;&gt;</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="c1"># Display a configuration error</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">error_msg</span> <span class="o">=</span> <span class="n">Messages</span><span class="o">.</span><span class="n">Config</span><span class="o">.</span><span class="n">INVALID_WORKERS</span><span class="p">(</span><span class="n">workers</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">console_printer</span><span class="o">.</span><span class="n">printout</span><span class="p">(</span><span class="s2">"red"</span><span class="p">,</span> <span class="n">error_msg</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">error_msg</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt;</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="c1"># Display download progress</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">start_msg</span> <span class="o">=</span> <span class="n">Messages</span><span class="o">.</span><span class="n">Core</span><span class="o">.</span><span class="n">START_DOWNLOAD</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"Example Video"</span><span class="p">)</span>
