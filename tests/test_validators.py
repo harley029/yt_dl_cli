@@ -2,8 +2,8 @@ import argparse
 import os
 import sys
 from pathlib import Path
-import pytest
 from unittest.mock import patch, MagicMock
+import pytest
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../src")))
 from yt_dl_cli.utils.validators import ArgValidator
