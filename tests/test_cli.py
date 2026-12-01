@@ -1,15 +1,18 @@
+"""Tests for the command-line entry point."""
+
 import sys
 import types
 import pytest
 
 
 def test_cli_importerror(monkeypatch):
-    """Искусственно проверяет ImportError при импорте VideoDownloader."""
+    """Test a simulated ImportError when importing VideoDownloader."""
 
     # Создаём поддельный модуль yt_dl_cli.main, который выбрасывает ImportError при импорте
     sys.modules.pop("yt_dl_cli.main", None)
 
     def fake_import(*args, **kwargs):
+        """Raise an import error for the test."""
         raise ImportError("Test import error")
 
     monkeypatch.setitem(
@@ -33,10 +36,12 @@ def test_cli_importerror(monkeypatch):
 
 
 def test_cli_handles_systemexit(monkeypatch):
-    """Проверяет, что main() корректно выбрасывает SystemExit, если download вызывает sys.exit()."""
+    """Test that main() propagates SystemExit when download()
+       calls sys.exit()."""
     from yt_dl_cli.scripts import cli
 
     class DummyDownloader:
+        """Simulate a download that exits with an error."""
         def download(self):
             sys.exit(2)  # Эмулируем критическую ошибку
 

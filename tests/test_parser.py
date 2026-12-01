@@ -1,8 +1,10 @@
+"""Tests for command-line argument parsing and validators."""
+
 import io
 import os
 import sys
 from pathlib import Path
-import argparse  
+import argparse
 
 import pytest
 
@@ -15,12 +17,13 @@ from yt_dl_cli.utils.validators import ArgValidator
 # Фикстура для временного файла с URL
 @pytest.fixture
 def url_file(tmp_path):
+    """Create a temporary URL file with comments and blank lines."""
     file_path = tmp_path / "urls.txt"
     content = """
     https://youtube.com/watch?v=video1
     # Comment line
     https://youtube.com/watch?v=video2
-    
+
     https://youtube.com/watch?v=video3
     """
     file_path.write_text(content, encoding="utf-8")
@@ -214,6 +217,7 @@ def test_parse_arguments_all_exceptions(
     """Test parsing arguments with various file-related exceptions."""
 
     def raise_exc(*a, **kw):
+        """Raise the exception configured for the current test case."""
         raise exc_type(*exc_args)
 
     monkeypatch.setattr(Path, "read_text", raise_exc)
@@ -221,6 +225,7 @@ def test_parse_arguments_all_exceptions(
     printed = {}
 
     def fake_print(*args, file=None, **kwargs):
+        """Capture the printed message and output stream."""
         printed["msg"] = args[0] if args else ""
         printed["file"] = file
 

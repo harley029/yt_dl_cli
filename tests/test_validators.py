@@ -1,3 +1,5 @@
+"""Tests for command-line argument validators."""
+
 import argparse
 import os
 import sys
@@ -18,6 +20,7 @@ from yt_dl_cli.utils.validators import ArgValidator
     ],
 )
 def test_validate_url_file(is_file_return, stat_size, expected_exception, expected_msg):
+    """Test URL file validation for missing, empty, and valid files."""
     with patch.object(Path, "is_file", return_value=is_file_return), patch.object(
         Path, "stat", return_value=MagicMock(st_size=stat_size)
     ):
@@ -36,6 +39,7 @@ def test_validate_url_file(is_file_return, stat_size, expected_exception, expect
     [("1", False), ("10", False), ("0", True), ("11", True), ("abc", True)],
 )
 def test_validate_workers(workers, should_raise):
+    """Test valid and invalid worker counts."""
     if should_raise:
         with pytest.raises(argparse.ArgumentTypeError):
             ArgValidator.validate_workers(workers)
@@ -48,6 +52,7 @@ def test_validate_workers(workers, should_raise):
     [("best", False), ("720", False), ("999", True), ("low", True)],
 )
 def test_validate_quality(quality, should_raise):
+    """Test valid and invalid quality settings."""
     if should_raise:
         with pytest.raises(argparse.ArgumentTypeError):
             ArgValidator.validate_quality(quality)

@@ -1,3 +1,5 @@
+"""Tests for translations, messages, and language detection."""
+
 import builtins
 import sys
 import os
@@ -103,6 +105,7 @@ def test_setup_i18n_fallback_to_gettext_install(monkeypatch):
     # 1. Мокаем gettext.translation чтобы всегда возвращать объект без install()
     class FakeTranslation:
         def install(self):
+            """Fail if this translation is unexpectedly installed."""
             raise AssertionError("Не должен быть вызван!")
 
     monkeypatch.setattr(
@@ -116,6 +119,7 @@ def test_setup_i18n_fallback_to_gettext_install(monkeypatch):
     called = {}
 
     def fake_install(domain, *a, **k):
+        """Record the domain and install a mock fallback translator."""
         called["domain"] = domain
         builtins._ = lambda x: f"fallback:{x}"  # type: ignore
 

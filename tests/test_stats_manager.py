@@ -1,3 +1,5 @@
+"""Tests for download statistics tracking."""
+
 import sys
 import os
 

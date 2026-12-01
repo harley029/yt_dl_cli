@@ -1,4 +1,5 @@
-# интеграционный тест
+"""Integration tests for the video downloader."""
+
 import sys
 import os
 

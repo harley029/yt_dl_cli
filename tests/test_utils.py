@@ -1,3 +1,5 @@
+"""Tests for filename and filesystem utilities."""
+
 import sys
 import os
 import pytest

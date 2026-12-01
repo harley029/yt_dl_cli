@@ -1,3 +1,5 @@
+"""Tests for video extraction, download execution, and core workflows."""
+
 from pathlib import Path
 import sys
 import os
@@ -58,13 +60,16 @@ def test_downloadercore_exit_handles_exceptions(monkeypatch):
 
     class DummyLogger:
         def __init__(self):
+            """Initialize the warning message list."""
             self.warnings = []
 
         def warning(self, msg):
+            """Record a warning message."""
             self.warnings.append(msg)
 
     class DummyResource:
         def close(self):
+            """Simulate a resource cleanup failure."""
             raise Exception("fail-close")
 
     logger = DummyLogger()
@@ -87,9 +92,11 @@ def test_downloadercore_exit_handles_exceptions(monkeypatch):
 class DummyLogger2:
     """Logger for tests"""
     def __init__(self):
+        """Initialize the error message list."""
         self.errors = []
 
     def error(self, msg):
+        """Record an error message."""
         self.errors.append(msg)
 
 
@@ -101,12 +108,15 @@ def make_executor(monkeypatch, error_type):
 
     class DummyYDL:
         def __enter__(self):
+            """Return the mock downloader for the context block."""
             return self
 
         def __exit__(self, *a, **k):
+            """Exit the context without suppressing exceptions."""
             return False
 
         def download(self, urls):
+            """Simulate a download result or the selected error."""
             if error_type == "download":
                 raise core.yt_dlp.DownloadError("fail-download")
             if error_type == "other":
@@ -156,12 +166,15 @@ def make_extractor(monkeypatch, error_type):
 
     class DummyYDL:
         def __enter__(self):
+            """Return the mock extractor for the context block."""
             return self
 
         def __exit__(self, *a, **k):
+            """Exit the context without suppressing exceptions."""
             return False
 
         def extract_info(self, url, download=False):
+            """Return mock metadata or simulate the selected error."""
             if error_type == "none":
                 return None
             if error_type == "download":
@@ -228,32 +241,40 @@ def test_download_single_branches(info, file_exists, expect_failure, expect_skip
 
     class DummyStrategy:
         def get_opts(self):
+            """Return empty download options."""
             return {}
 
     class DummyStats:
         def record_failure(self):
+            """Increment the recorded failure count."""
             called["failure"] += 1
 
         def record_skip(self):
+            """Increment the recorded skip count."""
             called["skip"] += 1
 
         def record_success(self):
+            """Provide a no-op success recorder."""
             pass
 
     class DummyLogger:
         def info(self, msg):
+            """Record an informational message."""
             called["info"].append(msg)
 
     class DummyFileChecker:
         def exists(self, path):
+            """Return the configured file-existence result."""
             return file_exists
 
     class DummyInfoExtractor:
         def extract_info(self, url, opts):
+            """Return the configured metadata result."""
             return info
 
     class DummyDownloadExecutor:
         def execute_download(self, url, opts):
+            """Simulate a successful download."""
             return True
 
     # Мокаем config

@@ -1,3 +1,5 @@
+"""Tests for audio and video format strategies."""
+
 import sys
 import os
 

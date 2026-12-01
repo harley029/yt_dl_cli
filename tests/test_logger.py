@@ -11,6 +11,7 @@ def test_loggerfactory_mkdir_oserror(monkeypatch):
     """Test of the folder which does not exist."""
     # Патчим метод mkdir именно у класса PosixPath (или Path)
     def bad_mkdir(self, *a, **k):
+        """Simulate a directory creation failure."""
         raise OSError("fail mkdir")
 
     monkeypatch.setattr(Path, "mkdir", bad_mkdir)
@@ -26,6 +27,7 @@ def test_loggerfactory_filehandler_permissionerror(monkeypatch, tmp_path):
     orig_stream_handler = logging.StreamHandler
 
     def fake_filehandler(*a, **k):
+        """Simulate a file handler permission error."""
         raise PermissionError("no write access")
 
     monkeypatch.setattr(logging, "FileHandler", fake_filehandler)
