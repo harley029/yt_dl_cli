@@ -89,7 +89,7 @@ def parse_arguments() -> Config:
 
         --urls: URLs to use instead of reading file contents. The --file value,
                  including its default links.txt, is still validated during argument parsing.
-                 A missing or empty file causes an argument parsing error. 
+                 A missing or empty file causes an argument parsing error.
 
     File Format:
         URL files should contain one URL per line. The following format
