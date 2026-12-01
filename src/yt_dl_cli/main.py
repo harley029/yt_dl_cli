@@ -88,9 +88,9 @@ Security Considerations:
 Example Usage:
     Command-line usage:
 
-    $ python main.py --url "https://youtube.com/watch?v=example" --quality 720p
-    $ python main.py --playlist "https://youtube.com/playlist?list=example" --format mp3
-    $ python main.py --url "https://youtube.com/watch?v=example" --save-dir "/custom/path"
+    $ yt-dl-cli --urls "https://youtube.com/watch?v=example" --quality 720
+    $ yt-dl-cli --urls "https://youtube.com/playlist?list=example" --audio-only
+    $ yt-dl-cli --urls "https://youtube.com/watch?v=example" --dir "/custom/path"
 
     Programmatic usage:
 
@@ -102,7 +102,10 @@ Example Usage:
     >>>
     >>> # Custom configuration
     >>> from yt_dl_cli.config.config import Config
-    >>> config = Config(save_dir="/downloads", quality="1080p", format="mp4")
+    >>> config = Config(
+    ...     save_dir="/downloads", max_workers=2, quality="1080", 
+    ...     audio_only=False, urls=["https://youtube.com/watch?v=example"]
+    ... )
     >>> downloader = VideoDownloader(config=config)
     >>> downloader.download()
     >>>
@@ -215,7 +218,10 @@ class VideoDownloader:
 
         Usage with custom configuration:
 
-        >>> custom_config = Config(save_dir="/custom/path", quality="1080p")
+        >>> custom_config = Config(
+        ...     save_dir="/custom/path", max_workers=2, quality="1080",
+        ...     audio_only=False, urls=["https://youtube.com/watch?v=example"]
+        ... )
         >>> custom_logger = logging.getLogger("custom")
         >>> downloader = VideoDownloader(config=custom_config, logger=custom_logger)
         >>> downloader.download()
@@ -316,8 +322,10 @@ class VideoDownloader:
 
             >>> config = Config(
             ...     save_dir="/downloads",
-            ...     quality="720p",
-            ...     max_concurrent=3
+            ...     quality="720",
+            ...     max_workers=3,
+            ...     audio_only=False,
+            ...     urls=["https://youtube.com/watch?v=example"]
             ... )
             >>> downloader = VideoDownloader(config=config)
 
@@ -334,9 +342,11 @@ class VideoDownloader:
             >>>
             >>> # Initialize with Russian language
             >>> downloader = VideoDownloader(
-            ...     config=config,
-            ...     logger=logger,
-            ...     language="ru"
+            ...     save_dir="/downloads",
+            ...     quality="720",
+            ...     max_workers=3,
+            ...     audio_only=False,
+            ...     urls=["https://youtube.com/watch?v=example"]
             ... )
 
         Note:
