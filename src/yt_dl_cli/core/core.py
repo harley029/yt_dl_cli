@@ -106,8 +106,8 @@ Example Usage:
     >>> from yt_dl_cli.utils.logger import LoggerFactory
     >>>
     >>> # Setup dependencies
-    >>> config = Config(save_dir="/downloads", audio_only=False)
-    >>> logger = LoggerFactory.get_logger("/downloads")
+    >>> config = Config(save_dir="/downloads", max_workers=2, quality="best", audio_only=False)
+    >>> logger = LoggerFactory.get_logger(config.save_dir)
     >>>
     >>> # Create core components
     >>> info_extractor = VideoInfoExtractor(logger)
@@ -233,7 +233,8 @@ class VideoInfoExtractor:
         Basic usage for video information extraction:
 
         >>> from yt_dl_cli.utils.logger import LoggerFactory
-        >>> logger = LoggerFactory.get_logger("/tmp")
+        >>> from pathlib import Path
+        >>> logger = LoggerFactory.get_logger(Path("/tmp"))
         >>> extractor = VideoInfoExtractor(logger)
         >>>
         >>> # Extract video information
@@ -474,7 +475,8 @@ class DownloadExecutor:
         Basic usage for single download:
 
         >>> from yt_dl_cli.utils.logger import LoggerFactory
-        >>> logger = LoggerFactory.get_logger("/downloads")
+        >>> from pathlib import Path
+        >>> logger = LoggerFactory.get_logger(Path("/downloads"))
         >>> executor = DownloadExecutor(logger)
         >>>
         >>> # Configure download options
@@ -527,10 +529,10 @@ class DownloadExecutor:
 
             >>> import logging
             >>> from yt_dl_cli.utils.logger import LoggerFactory
-            >>>
+            >>> from pathlib import Path
             >>> # Create logger with specific configuration
-            >>> logger = LoggerFactory.get_logger("/downloads", level=logging.INFO)
-            >>>
+            >>> logger = LoggerFactory.get_logger(Path("/downloads"))
+            >>> logger.setLevel(logging.INFO)
             >>> # Initialize executor
             >>> executor = DownloadExecutor(logger)
 
