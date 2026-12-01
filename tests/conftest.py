@@ -1,7 +1,7 @@
 """ Tests global settings  """
 import warnings
-import pytest
 from pathlib import Path
+import pytest
 
 warnings.filterwarnings(
     "ignore", category=RuntimeWarning, message="coroutine '.*' was never awaited"
