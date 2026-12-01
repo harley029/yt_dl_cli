@@ -94,7 +94,7 @@ Example Usage:
 
     Programmatic usage:
 
-    >>> from main import VideoDownloader
+    >>> from yt_dl_cli.main import VideoDownloader
     >>>
     >>> # Basic usage with defaults
     >>> downloader = VideoDownloader()
