@@ -2486,9 +2486,9 @@ properly configured application settings.</p>
 internationalization framework to provide a seamless user experience.</p>
 <dl>
 <dt>Example:</dt><dd><p>Basic usage from command line:</p>
-<p>$ python -m yt_dl_cli -f urls.txt -d ./downloads -w 4 -q 720
-$ python -m yt_dl_cli –urls “<a class="reference external" href="https://youtube.com/watch?v=xyz">https://youtube.com/watch?v=xyz</a>” -a
-$ python -m yt_dl_cli –file links.txt –workers 3 –quality best</p>
+<p>$ yt-dl-cli -f urls.txt -d ./downloads -w 4 -q 720
+$ yt-dl-cli –urls “<a class="reference external" href="https://youtube.com/watch?v=xyz">https://youtube.com/watch?v=xyz</a>” -a
+$ yt-dl-cli –file links.txt –workers 3 –quality best</p>
 </dd>
 <dt>Dependencies:</dt><dd><ul class="simple">
 <li><p>argparse: Standard library argument parsing</p></li>
@@ -2531,17 +2531,17 @@ are automatically ignored. Default: “links.txt”</p>
 <dt>-d, –dir (str): Target directory for downloaded files. Directory</dt><dd><p>will be created if it doesn’t exist. Can be relative
 or absolute path. Default: “downloads”</p>
 </dd>
-<dt>-w, –workers (int): Maximum number of concurrent download workers.</dt><dd><p>Higher values may improve download speed but
+<dt>-w, –workers (int): Maximum number of concurrent download workers (max 10).</dt><dd><p>Higher values may improve download speed but
 consume more system resources. Default: 2</p>
 </dd>
-<dt>-q, –quality (str): Preferred video quality for downloads.</dt><dd><p>Options: “best”, “worst”, “720”, “480”, “360”
+<dt>-q, –quality (str): Preferred video quality for downloads.</dt><dd><p>Options: “best”, “worst”, “1080”, “720”, “480”, “360”
 Default: “best”</p>
 </dd>
 <dt>-a, –audio-only (flag): When present, downloads only the audio</dt><dd><p>track instead of video. Useful for music
 or podcast content.</p>
 </dd>
-<dt>–urls (List[str]): Direct list of URLs to download. When provided,</dt><dd><p>this option overrides the –file option completely.
-Multiple URLs can be specified separated by spaces.</p>
+<dt>–urls: URLs to use instead of reading file contents. The –file value,</dt><dd><p>including its default links.txt, is still validated during argument parsing.
+A missing or empty file causes an argument parsing error.</p>
 </dd>
 </dl>
 </dd>
