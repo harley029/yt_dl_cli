@@ -85,7 +85,7 @@ class Config:
             ...     quality="720",
             ...     audio_only=False
             ... )
-            ValueError: Invalid number of workers: 0. Must be at least 1.
+            ValueError: max_workers must be at least 1, got 0.
         """
         if self.max_workers < 1:
             raise ValueError(Messages.Config.INVALID_WORKERS(workers=self.max_workers))
