@@ -27,7 +27,7 @@ Design Patterns:
 Example:
     Basic usage with different configurations:
 
-    >>> from format_strategies import get_strategy
+    >>> from yt_dl_cli.interfaces.strategies import get_strategy
     >>>
     >>> # Audio download configuration
     >>> class AudioConfig:
