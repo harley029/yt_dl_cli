@@ -103,7 +103,7 @@ Example Usage:
     >>> # Custom configuration
     >>> from yt_dl_cli.config.config import Config
     >>> config = Config(
-    ...     save_dir="/downloads", max_workers=2, quality="1080", 
+    ...     save_dir="/downloads", max_workers=2, quality="1080",
     ...     audio_only=False, urls=["https://youtube.com/watch?v=example"]
     ... )
     >>> downloader = VideoDownloader(config=config)
