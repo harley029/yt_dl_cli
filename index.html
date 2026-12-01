@@ -125,9 +125,9 @@ between different subsystems without being tightly coupled to their implementati
 </ul>
 </dd>
 <dt>Example Usage:</dt><dd><p>Command-line usage:</p>
-<p>$ python main.py –url “<a class="reference external" href="https://youtube.com/watch?v=example">https://youtube.com/watch?v=example</a>” –quality 720p
-$ python main.py –playlist “<a class="reference external" href="https://youtube.com/playlist?list=example">https://youtube.com/playlist?list=example</a>” –format mp3
-$ python main.py –url “<a class="reference external" href="https://youtube.com/watch?v=example">https://youtube.com/watch?v=example</a>” –save-dir “/custom/path”</p>
+<p>$ yt-dl-cli –urls “<a class="reference external" href="https://youtube.com/watch?v=example">https://youtube.com/watch?v=example</a>” –quality 720
+$ yt-dl-cli –urls “<a class="reference external" href="https://youtube.com/playlist?list=example">https://youtube.com/playlist?list=example</a>” –audio-only
+$ yt-dl-cli –urls “<a class="reference external" href="https://youtube.com/watch?v=example">https://youtube.com/watch?v=example</a>” –dir “/custom/path”</p>
 <p>Programmatic usage:</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">main</span><span class="w"> </span><span class="kn">import</span> <span class="n">VideoDownloader</span>
 <span class="gp">&gt;&gt;&gt;</span>
@@ -137,7 +137,10 @@ $ python main.py –url “<a class="reference external" href="https://youtube.c
 <span class="gp">&gt;&gt;&gt;</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="c1"># Custom configuration</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">yt_dl_cli.config.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">Config</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">config</span> <span class="o">=</span> <span class="n">Config</span><span class="p">(</span><span class="n">save_dir</span><span class="o">=</span><span class="s2">"/downloads"</span><span class="p">,</span> <span class="n">quality</span><span class="o">=</span><span class="s2">"1080p"</span><span class="p">,</span> <span class="nb">format</span><span class="o">=</span><span class="s2">"mp4"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">config</span> <span class="o">=</span> <span class="n">Config</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">save_dir</span><span class="o">=</span><span class="s2">"/downloads"</span><span class="p">,</span> <span class="n">max_workers</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">quality</span><span class="o">=</span><span class="s2">"1080"</span><span class="p">,</span> 
+<span class="gp">... </span>    <span class="n">audio_only</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">urls</span><span class="o">=</span><span class="p">[</span><span class="s2">"https://youtube.com/watch?v=example"</span><span class="p">]</span>
+<span class="gp">... </span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">downloader</span> <span class="o">=</span> <span class="n">VideoDownloader</span><span class="p">(</span><span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">downloader</span><span class="o">.</span><span class="n">download</span><span class="p">()</span>
 <span class="gp">&gt;&gt;&gt;</span>
@@ -241,7 +244,10 @@ delegates to AsyncOrchestrator which handles async/await patterns.</p>
 </pre></div>
 </div>
 <p>Usage with custom configuration:</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">custom_config</span> <span class="o">=</span> <span class="n">Config</span><span class="p">(</span><span class="n">save_dir</span><span class="o">=</span><span class="s2">"/custom/path"</span><span class="p">,</span> <span class="n">quality</span><span class="o">=</span><span class="s2">"1080p"</span><span class="p">)</span>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">custom_config</span> <span class="o">=</span> <span class="n">Config</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">save_dir</span><span class="o">=</span><span class="s2">"/custom/path"</span><span class="p">,</span> <span class="n">max_workers</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">quality</span><span class="o">=</span><span class="s2">"1080"</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">audio_only</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">urls</span><span class="o">=</span><span class="p">[</span><span class="s2">"https://youtube.com/watch?v=example"</span><span class="p">]</span>
+<span class="gp">... </span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">custom_logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="s2">"custom"</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">downloader</span> <span class="o">=</span> <span class="n">VideoDownloader</span><span class="p">(</span><span class="n">config</span><span class="o">=</span><span class="n">custom_config</span><span class="p">,</span> <span class="n">logger</span><span class="o">=</span><span class="n">custom_logger</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">downloader</span><span class="o">.</span><span class="n">download</span><span class="p">()</span>
