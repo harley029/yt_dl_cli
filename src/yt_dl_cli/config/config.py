@@ -35,7 +35,7 @@ class Config:
         max_workers (int): Maximum number of concurrent download threads.
                           Must be at least 1.
         quality (str): Video quality preference. Valid options are:
-                      'best', 'worst', '720', '480', '360'.
+                      'best', 'worst', '1080', '720', '480', '360'.
         audio_only (bool): Whether to download only audio (MP3) instead of video.
         urls (List[str]): List of URLs to download. Defaults to empty list.
 
@@ -69,7 +69,7 @@ class Config:
 
         Validation rules:
         - max_workers must be at least 1
-        - quality must be one of: 'best', 'worst', '720', '480', '360'
+        - quality must be one of: 'best', 'worst', '1080', '720', '480', '360'
         - save_dir is converted to Path object if provided as string
 
         Raises:
@@ -90,7 +90,7 @@ class Config:
         if self.max_workers < 1:
             raise ValueError(Messages.Config.INVALID_WORKERS(workers=self.max_workers))
 
-        valid_qualities = ["best", "worst", "720", "480", "360"]
+        valid_qualities = ["best", "worst", "1080", "720", "480", "360"]
         if self.quality not in valid_qualities:
             raise ValueError(
                 Messages.Config.INVALID_QUALITY(
