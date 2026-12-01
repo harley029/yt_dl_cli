@@ -654,8 +654,8 @@ maintainability, and allows for easy extension and modification of individual co
 <span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">yt_dl_cli.utils.logger</span><span class="w"> </span><span class="kn">import</span> <span class="n">LoggerFactory</span>
 <span class="gp">&gt;&gt;&gt;</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="c1"># Setup dependencies</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">config</span> <span class="o">=</span> <span class="n">Config</span><span class="p">(</span><span class="n">save_dir</span><span class="o">=</span><span class="s2">"/downloads"</span><span class="p">,</span> <span class="n">audio_only</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">logger</span> <span class="o">=</span> <span class="n">LoggerFactory</span><span class="o">.</span><span class="n">get_logger</span><span class="p">(</span><span class="s2">"/downloads"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">config</span> <span class="o">=</span> <span class="n">Config</span><span class="p">(</span><span class="n">save_dir</span><span class="o">=</span><span class="s2">"/downloads"</span><span class="p">,</span> <span class="n">max_workers</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">quality</span><span class="o">=</span><span class="s2">"best"</span><span class="p">,</span> <span class="n">audio_only</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">logger</span> <span class="o">=</span> <span class="n">LoggerFactory</span><span class="o">.</span><span class="n">get_logger</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">save_dir</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt;</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="c1"># Create core components</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">info_extractor</span> <span class="o">=</span> <span class="n">VideoInfoExtractor</span><span class="p">(</span><span class="n">logger</span><span class="p">)</span>
@@ -775,7 +775,8 @@ completion status, and detailed error information.</p>
 </dd>
 <dt>Example:</dt><dd><p>Basic usage for single download:</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">yt_dl_cli.utils.logger</span><span class="w"> </span><span class="kn">import</span> <span class="n">LoggerFactory</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">logger</span> <span class="o">=</span> <span class="n">LoggerFactory</span><span class="o">.</span><span class="n">get_logger</span><span class="p">(</span><span class="s2">"/downloads"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">logger</span> <span class="o">=</span> <span class="n">LoggerFactory</span><span class="o">.</span><span class="n">get_logger</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="s2">"/downloads"</span><span class="p">))</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">executor</span> <span class="o">=</span> <span class="n">DownloadExecutor</span><span class="p">(</span><span class="n">logger</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt;</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="c1"># Configure download options</span>
@@ -1033,7 +1034,8 @@ detailed error information for troubleshooting.</p>
 </dd>
 <dt>Example:</dt><dd><p>Basic usage for video information extraction:</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">yt_dl_cli.utils.logger</span><span class="w"> </span><span class="kn">import</span> <span class="n">LoggerFactory</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">logger</span> <span class="o">=</span> <span class="n">LoggerFactory</span><span class="o">.</span><span class="n">get_logger</span><span class="p">(</span><span class="s2">"/tmp"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">logger</span> <span class="o">=</span> <span class="n">LoggerFactory</span><span class="o">.</span><span class="n">get_logger</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="s2">"/tmp"</span><span class="p">))</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">extractor</span> <span class="o">=</span> <span class="n">VideoInfoExtractor</span><span class="p">(</span><span class="n">logger</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt;</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="c1"># Extract video information</span>
