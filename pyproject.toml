@@ -7,7 +7,7 @@ name = "yt_dl_cli"
 version = "1.0.4"
 description = "Video downloader from a number of video streaming services."
 readme = "README.md"
-requires-python = ">=3.8"
+requires-python = ">=3.12"
 license = {text = "MIT"}
 authors = [
     {name = "Oleksandr Kharchenko", email = "kharchenko.oleksandr@icloud.com"}
@@ -18,7 +18,7 @@ classifiers = [
     "Operating System :: OS Independent"
 ]
 dependencies = [
-    "yt-dlp>=2024.0.0"
+    "yt-dlp>=2026.7.4"
 ]
 
 [project.scripts]

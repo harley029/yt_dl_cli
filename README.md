@@ -3,7 +3,7 @@
 [![codecov](https://codecov.io/gh/harley029/yt_dl_cli/graph/badge.svg?token=NldUlxhISV)](https://codecov.io/gh/harley029/yt_dl_cli)
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=harley029_yt_dl_cli\&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=harley029_yt_dl_cli)
 [![Codacy Badge](https://app.codacy.com/project/badge/Grade/d93d2765d003461683d7390a05c78beb)](https://app.codacy.com/gh/harley029/yt_dl_cli/dashboard?utm_source=gh&utm_medium=referral&utm_content=&utm_campaign=Badge_grade)
-[![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
+[![Python 3.12+](https://img.shields.io/badge/python-3.12+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 ![GitHub release](https://img.shields.io/github/v/release/harley029/yt_dl_cli)
 ![Repo Size](https://img.shields.io/github/repo-size/harley029/yt_dl_cli)
@@ -27,7 +27,7 @@
 
 ## Documentation
 
-Full documentation is available at:  
+Full documentation is available at:
 [https://harley029.github.io/yt_dl_cli/](https://harley029.github.io/yt_dl_cli/)
 
 You can always find API reference, usage guides, and examples there.
