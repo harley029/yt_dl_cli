@@ -36,7 +36,7 @@ class Config:
                           Must be at least 1.
         quality (str): Video quality preference. Valid options are:
                       'best', 'worst', '1080', '720', '480', '360'.
-        audio_only (bool): Whether to download only audio (MP3) instead of video.
+        audio_only (bool): Whether to select audio-only content instead of video.
         urls (List[str]): List of URLs to download. Defaults to empty list.
 
     Raises:

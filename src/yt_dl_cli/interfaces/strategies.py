@@ -138,24 +138,17 @@ class VideoFormatStrategy(IFormatStrategy):
 
 
 class AudioFormatStrategy(IFormatStrategy):
-    """Strategy for downloading audio-only content in MP3 format.
+    """Strategy for selecting an audio-only download.
 
-    This strategy extracts and converts audio streams to MP3 format,
-    providing a consistent audio-only download experience regardless
-    of the source video format.
+    Selects the best available audio stream. MP3 conversion is not
+    guaranteed by the current configuration.
     """
 
     def get_opts(self) -> Dict[str, Any]:
         """Generate audio-only download options.
 
-        Configures the download to extract the best available audio stream
-        and convert it to MP3 format for universal compatibility.
-
-        Returns:
-            Dict[str, Any]: Download options dictionary containing:
-                - "format": Audio format selector for best quality audio
-                - "extractaudio": Boolean flag to enable audio extraction
-                - "audioformat": Target audio format (MP3)
+        Selects the best available audio stream and returns options for yt-dlp.
+        The current options do not guarantee conversion to MP3.
 
         Example:
             >>> strategy = AudioFormatStrategy()

@@ -53,7 +53,7 @@ The module implements a layered architecture with clear separation between:
 3. **Orchestration Layer** (`DownloaderCore`):
    * Coordinates the complete download workflow.
    * Integrates all components and manages dependencies.
-   * Ensures proper resource lifecycle management and cleanup.
+   * Provides a context manager for closing registered resources.
    * Manages file system operations and maintains download statistics.
 
 ### Key Components
@@ -79,16 +79,14 @@ The module emphasizes defensive programming practices:
 * External API calls wrapped in try-catch blocks.
 * Errors logged comprehensively without crashing the application.
 * Graceful handling and logging of individual download failures.
-* Resource cleanup guaranteed through context managers.
+* Registered resources are closed when the downloader core's context exits.
 * Detailed error messages for easy troubleshooting and debugging.
 
 ### Performance Considerations
 
 * Efficient metadata extraction without unnecessary downloads.
 * File existence checking to avoid redundant operations.
-* Resource pooling and cleanup to prevent memory leaks.
-* Asynchronous design for concurrent operations.
-* Minimal I/O operations through intelligent caching strategies.
+* Concurrent downloads are executed using a thread pool.
 
 ### Integration Points
 
@@ -97,7 +95,7 @@ The module integrates smoothly with several external systems:
 * **yt-dlp**: Core download engine and interface to video platforms.
 * **File System**: Abstracted through `IFileChecker` interface.
 * **Logging**: Managed through `ILogger` interface for monitoring and debugging.
-* **Statistics**: Download progress tracking via `IStatsCollector`.
+* **Statistics**: Download outcome counters and summary reporting via `IStatsCollector`.
 * **Configuration**: User preferences and settings via `Config` class.
 * **Internationalization (i18n)**: Localized user feedback through `Messages`.
 
@@ -118,24 +116,21 @@ The module supports multiple usage scenarios:
 
 ### Security Considerations
 
-* Robust input validation for URLs and file paths.
-* Safe filename sanitization to prevent directory traversal attacks.
-* Secure handling of temporary files and downloaded content.
-* Validation and sanitization of video metadata.
-* Protection mechanisms against malicious URLs and potentially harmful content.
+* Downloaded filenames have common invalid characters replaced.
+* URL extraction and download handling are delegated to yt-dlp.
+* File and directory access is subject to the permissions of the user
+  running the application.
 
 ### Thread Safety
 
-* `VideoInfoExtractor`: Thread-safe; each instance creates isolated yt-dlp sessions.
-* `DownloadExecutor`: Thread-safe; each operation is isolated.
-* `DownloaderCore`: Not thread-safe; designed to operate within single-thread contexts.
-* Resource Management: Requires careful handling and coordination in multi-threaded environments.
+The asynchronous orchestrator runs downloads in a thread pool and shares
+a downloader core between workers. Thread safety of shared components,
+including statistics collection, should be verified before relying on
+concurrent use.
 
 ## Installation
 
-The package requires **Python 3.8** or newer.
-
-The project is actively developed and tested on Python **3.12**, so using this version is recommended for maximum stability.
+The package requires Python 3.12 or newer.
 Install from PyPI:
 
 ```bash
@@ -150,7 +145,11 @@ pip install yt_dl_cli
 
 ### Quick Start
 
-Install and download a video in one go:
+The current CLI validates the default `links.txt` file even when `--urls` is supplied.
+Ensure that `links.txt` exists and is not empty, or pass an existing non-empty file with `--file`.
+
+After preparing a non-empty `links.txt` file, install the package and
+download a video:
 
 ```bash
 pip install yt-dl-cli
@@ -182,19 +181,21 @@ yt-dl-cli -f links.txt -d my_videos -w 4 -q best
 
 ### Argument Validation
 
-The command-line interface of `yt-dl-cli` uses strict argument validation to ensure safe and predictable behavior. All arguments are checked and sanitized before any download or file operation begins, preventing partial operations if validation fails.
+The command-line interface validates worker counts, quality settings,
+and certain file and directory properties. URL strings are passed to
+yt-dlp for extraction and download.
 
 #### What is Validated?
 
 | Argument      | Validation Details                                                                                     |
 |---------------|--------------------------------------------------------------------------------------------------------|
-| `--file`      | Must be a readable file, not empty, with one URL per line (comments and blank lines are ignored).      |
-| `--dir`       | Must be a valid directory. The directory will be created if it does not exist, provided the parent directory is writable. Otherwise, a permission error is raised. |
+| `--file`      | Must refer to an existing, non-empty file. Reading it may still fail due to permissions or other errors. |
+| `--dir`       | Must refer to a directory. The program attempts to create it if it does not exist. |
 | `--workers`   | Must be an integer between 1 and 10 (inclusive).                                                      |
 | `--quality`   | Must be one of: `best`, `worst`, `1080`, `720`, `480`, `360`.                                         |
-| `--urls`      | Each URL must start with `http://` or `https://` and point to a platform supported by `yt-dlp` (e.g., YouTube, Vimeo). |
+| `--urls`      | URL strings to pass to yt-dlp. |
 
-If any validation fails, the program will print a clear error message and exit. Edge cases, such as empty URL files or excessively long URLs, are handled with appropriate error messages.
+Invalid worker counts, quality values, and URL file paths can cause argument parsing to stop with an error.
 
 #### Examples
 
@@ -210,15 +211,6 @@ yt-dl-cli --workers 20
 ```bash
 yt-dl-cli --quality 999
 # Error: Quality must be one of ['best', 'worst', '1080', '720', '480', '360'], got '999'.
-```
-
-* Invalid URL in file (e.g., ftp://example.com in links.txt):
-
-If your links file contains something like ftp://example.com:
-
-```bash
-yt-dl-cli --file links.txt
-# Error: Invalid URL 'ftp://example.com'. URLs must start with 'http://' or 'https://'.
 ```
 
 * File does not exist
@@ -237,7 +229,8 @@ yt-dl-cli --dir /root
 
 #### Implementation Notes
 
-* All argument validation is performed before starting any download or file operation.
+* Argument parsing validates selected values before downloads begin.
+  Directory validation may create the specified directory.
 * Custom error messages provide context for each failure.
 * The validation logic is modular and can be extended if new options are added.
 
@@ -325,13 +318,8 @@ or in Python:
 
 ```python
 from yt_dl_cli.main import VideoDownloader
-from yt_dl_cli.i18n.init import setup_i18n
 
-# Set up Ukrainian language
-setup_i18n(language="uk")
-
-# Initialize downloader and call download method
-downloader = VideoDownloader()
+downloader = VideoDownloader(language="uk")
 downloader.download()
 ```
 

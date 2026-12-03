@@ -152,10 +152,11 @@ class LoggerFactory:
         This method sets up a comprehensive logging system that outputs to both
         the console (for immediate feedback) and a log file (for persistent
         record keeping). The method ensures the target directory exists and
-        configures the root logger only once to prevent duplicate log entries.
+        configures the named logger and replaces its existing handlers to prevent
+        duplicate log entries.
 
         The logging configuration includes:
-        - DEBUG level logging (captures all log levels)
+        - INFO level logging by default
         - Timestamped log entries with ISO format
         - Standardized message format with level indicators
         - UTF-8 encoded file output for international character support
@@ -199,6 +200,8 @@ class LoggerFactory:
             >>> logger.warning("Using fallback quality setting")
             >>>
             >>> # Debug level logging
+            >>> import logging
+            >>> logger.setLevel(logging.DEBUG)
             >>> logger.debug("Detailed debugging information")
 
         Log File Format:

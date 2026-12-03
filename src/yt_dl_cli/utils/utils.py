@@ -192,12 +192,8 @@ class FileSystemChecker:
 
 class FilenameSanitizer:
     """
-    Utility class for sanitizing filenames to ensure file system compatibility.
-
-    This class handles the conversion of video titles and other strings into
-    safe filenames that work across different operating systems including
-    Windows, macOS, and Linux. It removes invalid characters and enforces
-    length limits to prevent file system errors.
+    Utility class for replacing common invalid filename characters and
+    limiting filename length..
 
     The sanitizer handles common problematic characters found in user-generated
     content such as video titles, avoiding issues with file creation and
@@ -236,10 +232,8 @@ class FilenameSanitizer:
                                       (typically 255 characters).
 
         Returns:
-            str: Sanitized filename safe for file system use. The result
-                will contain only characters that are safe across all
-                major operating systems, with a length not exceeding
-                the specified maximum.
+            str: The input with a defined set of characters replaced by underscores
+                and truncated to the requested maximum length.
 
         Raises:
             TypeError: If name is not a string or max_length is not an integer

@@ -51,7 +51,6 @@ Design Patterns:
     - Facade Pattern: VideoDownloader provides simplified interface to complex subsystems
     - Dependency Injection: Promotes loose coupling and enhances testability
     - Context Manager: Ensures proper resource management and cleanup
-    - Observer Pattern: Progress tracking and event notification
     - Strategy Pattern: Multiple download strategies and quality options
 
 Error Handling Strategy:
@@ -101,19 +100,14 @@ Example Usage:
     >>> downloader.download()
     >>>
     >>> # Custom configuration
-    >>> from yt_dl_cli.config.config import Config
     >>> config = Config(
-    ...     save_dir="/downloads", max_workers=2, quality="1080",
-    ...     audio_only=False, urls=["https://youtube.com/watch?v=example"]
+    ...     save_dir="/custom/downloads",
+    ...     max_workers=3,
+    ...     quality="720",
+    ...     audio_only=False,
+    ...     urls=["https://youtube.com/watch?v=example"],
     ... )
-    >>> downloader = VideoDownloader(config=config)
-    >>> downloader.download()
-    >>>
-    >>> # With custom logger and language
-    >>> import logging
-    >>> logger = logging.getLogger("custom_downloader")
     >>> downloader = VideoDownloader(config=config, logger=logger, language="ru")
-    >>> downloader.download()
 
 Module Dependencies:
     Core Dependencies:
@@ -141,7 +135,7 @@ Compatibility:
     - Python 3.8+: Utilizes modern async/await syntax and type hints
     - Cross-platform: Works on Windows, macOS, and Linux
     - Unicode support: Handles international characters in filenames and paths
-    - Network protocols: Supports HTTP/HTTPS with proxy configuration
+    - Network operations are performed by yt-dlp
 
 Author: Oleksandr Kharhenko
 License: MIT
@@ -273,7 +267,7 @@ class VideoDownloader:
                 Defaults to None.
 
             language (Optional[str], optional): ISO 639-1 language code for
-                internationalization (e.g., 'en', 'ru', 'de', 'fr', 'es').
+                internationalization (e.g., 'en', 'de', 'uk', 'ru').
                 Determines the language for user interface messages, error
                 messages, and logging output. If None, the system will attempt
                 to detect the appropriate language from system locale settings.
@@ -294,15 +288,10 @@ class VideoDownloader:
                         (i18n modules) or core components are not available.
                         This typically indicates an incomplete installation.
 
-            ValueError: Raised when an invalid language code is provided that
-                       is not supported by the internationalization system.
 
         Side Effects:
             - Initializes the global internationalization system
-            - May create configuration files if they don't exist
             - Sets up logging handlers that may create log files
-            - Registers signal handlers for graceful shutdown
-            - May modify global locale settings
 
         Performance Notes:
             - Constructor execution time is typically < 50ms
@@ -398,9 +387,8 @@ class VideoDownloader:
             2. **Orchestrator Setup**: Initializes the AsyncOrchestrator with the
                core components and configuration, preparing for concurrent operations.
 
-            3. **Resource Management**: Enters a context manager that ensures proper
-               resource allocation and cleanup, including file handles, network
-               connections, and temporary files.
+            3. **Resource Management**: Enters the downloader core's context manager,
+               which closes resources registered with the core when the context exits.
 
             4. **Asynchronous Execution**: Launches the main download orchestration
                using asyncio, enabling concurrent downloads and efficient I/O operations.
@@ -411,10 +399,8 @@ class VideoDownloader:
         Error Handling Strategy:
             The method implements a multi-layered error handling approach:
 
-            - **User Interruption (KeyboardInterrupt)**: Caught when the user presses
-              Ctrl+C or sends SIGINT. Logs a localized warning message and performs
-              graceful shutdown, allowing for cleanup of partial downloads and
-              temporary files.
+            - **User Interruption (KeyboardInterrupt)**: Logs a localized warning
+              and exits the download workflow.
 
             - **Critical System Errors (Exception)**: Catches all other unexpected
               exceptions, logs them as critical errors with full stack traces for
@@ -428,22 +414,16 @@ class VideoDownloader:
         Concurrency and Performance:
             - Utilizes asyncio event loop for efficient concurrent operations
             - Delegates heavy I/O operations to specialized async components
-            - Implements proper backpressure handling to prevent memory exhaustion
-            - Provides real-time progress tracking without performance overhead
-            - Manages connection pooling and rate limiting for optimal throughput
+            - Logs download start, completion, skip, and error events
+            - Uses a thread pool with the configured maximum number of workers
 
         Returns:
-            None: This method operates through side effects and does not return
-                 a value. Success is indicated by completion without exceptions,
-                 while failures are communicated through logging, user messages,
-                 and appropriate exit codes for process management.
+             None: Runs the download workflow and reports available statistics.
 
         Raises:
-            SystemExit: May be raised by underlying components for critical errors
-                       that require immediate application termination. This typically
-                       occurs for configuration errors, permission issues, or
-                       unrecoverable system states. The exit code indicates the
-                       type of failure for process management and scripting.
+            SystemExit: May be raised for an unexpected error handled by the
+            application. An individual failed download does not necessarily
+            produce a non-zero process exit code.
 
         Side Effects:
             File System:
@@ -455,27 +435,20 @@ class VideoDownloader:
             Network:
                 - Establishes connections to video hosting services
                 - Downloads video metadata and content streams
-                - May configure proxy settings and authentication
-                - Implements rate limiting and retry mechanisms
 
             User Interface:
-                - Displays progress indicators and download statistics
-                - Shows real-time status updates and completion notifications
-                - Provides error messages and troubleshooting information
-                - Updates terminal title and status (where supported)
+                - Logs download status and error messages
+                - Reports aggregate download statistics
+                - yt-dlp may display its own download progress
 
             System Resources:
                 - Manages memory usage for concurrent operations
                 - Utilizes available CPU cores for parallel processing
-                - Monitors disk space and prevents over-allocation
-                - Handles system signals for graceful shutdown
 
         Performance Characteristics:
             - **Memory Usage**: Scales with concurrent download count and video quality
             - **CPU Usage**: Minimal except during transcoding operations
-            - **Network Usage**: Optimized with connection pooling and compression
             - **Disk I/O**: Efficient streaming writes to minimize disk thrashing
-            - **Response Time**: Real-time progress updates every 100ms
 
         Example Usage:
             Basic download execution:
@@ -515,8 +488,9 @@ class VideoDownloader:
 
         Thread Safety:
             This method is not thread-safe and should only be called once per
-            VideoDownloader instance. The internal AsyncOrchestrator handles
-            concurrency through async/await patterns within a single thread.
+            VideoDownloader instance. The internal AsyncOrchestrator coordinates
+            downloads using asyncio and a thread pool. It shares a downloader core
+            between worker threads.
             For multi-threaded applications, create separate VideoDownloader
             instances for each thread.
 

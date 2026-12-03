@@ -26,7 +26,7 @@ class ArgValidator:
 
     @staticmethod
     def validate_directory(path_str: str) -> Path:
-        """Validate that the directory is writable or can be created."""
+        """Validate a directory path and create the directory if needed."""
         path = Path(path_str)
         try:
             path.mkdir(parents=True, exist_ok=True)
@@ -60,7 +60,7 @@ class ArgValidator:
 
     @staticmethod
     def validate_url_file(file_path: str) -> Path:
-        """Validate URL file existence and readability."""
+        """Validate that the URL file exists and is not empty."""
         path = Path(file_path)
         if not path.is_file():
             raise argparse.ArgumentTypeError(

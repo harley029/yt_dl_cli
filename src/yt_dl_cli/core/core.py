@@ -54,9 +54,8 @@ Error Handling Philosophy:
 Performance Considerations:
     - Efficient metadata extraction without unnecessary downloads
     - File existence checking to avoid redundant operations
-    - Resource pooling and cleanup to prevent memory leaks
     - Asynchronous-friendly design for concurrent operations
-    - Minimal I/O operations through smart caching strategies
+    - Existing output files are checked before a download is started
 
 Integration Points:
     The module integrates with several external systems:
@@ -87,17 +86,13 @@ Usage Patterns:
        - Resource cleanup compatible with async contexts
 
 Security Considerations:
-    - Input validation for URLs and file paths
-    - Safe filename sanitization to prevent directory traversal
-    - Secure handling of temporary files and downloads
-    - Validation of video information before processing
-    - Protection against malicious URLs and content
+    - Common invalid characters are replaced in generated filenames
+    - URLs are passed to yt-dlp for extraction and downloading
+    - Files are accessed with the permissions of the process
 
 Thread Safety:
-    - VideoInfoExtractor: Thread-safe, creates isolated yt-dlp instances
-    - DownloadExecutor: Thread-safe, each operation uses separate context
-    - DownloaderCore: Not thread-safe, designed for single-thread usage
-    - Resource management: Requires careful coordination in multi-threaded environments
+    - AsyncOrchestrator passes a shared DownloaderCore instance to worker threads.
+    - Thread safety of shared state requires separate verification.
 
 Example Usage:
     Basic usage with dependency injection:
@@ -154,7 +149,7 @@ Testing Considerations:
     - Statistics tracking provides measurable test outcomes
 
 Version Compatibility:
-    - Python 3.8+: Uses modern type hints and context managers
+    - Python 3.12+: Required by the package configuration
     - yt-dlp: Compatible with latest stable versions
     - Cross-platform: Works on Windows, macOS, and Linux
     - Unicode support: Handles international characters in titles and paths
@@ -354,7 +349,6 @@ class VideoInfoExtractor:
             - Network dependent: Extraction time varies with connection speed
             - Lightweight operation: Only retrieves metadata, no file downloads
             - Caching opportunity: Results can be cached by calling code
-            - Rate limiting: Respects platform rate limits automatically
 
         Example:
             Basic information extraction:
@@ -608,7 +602,7 @@ class DownloadExecutor:
             - May create temporary files during the download process
             - Updates file system with video/audio content and metadata
             - Generates log entries for monitoring and debugging
-            - May modify network settings (proxy, user agent) during download
+            - Passes the supplied options to yt-dlp
 
         Performance Considerations:
             - Network intensive: Download speed depends on connection bandwidth
@@ -635,17 +629,6 @@ class DownloadExecutor:
             ... }
             >>> success = executor.execute_download(url, opts)
 
-            Audio-only download with format conversion:
-
-            >>> opts = {
-            ...     "format": "bestaudio/best",
-            ...     "outtmpl": "/music/%(title)s.%(ext)s",
-            ...     "extractaudio": True,
-            ...     "audioformat": "mp3",
-            ...     "audioquality": "192K"
-            ... }
-            >>> success = executor.execute_download(url, opts)
-
             Error handling in batch operations:
 
             >>> urls = ["https://youtube.com/watch?v=video1", "https://youtube.com/watch?v=video2"]
@@ -660,9 +643,9 @@ class DownloadExecutor:
             URLs and options. Each call creates a fresh yt-dlp instance to
             ensure isolation and prevent state contamination between downloads.
 
-            All exceptions are caught and logged, ensuring that one failed
-            download doesn't crash the entire application. This makes the method
-            safe for use in concurrent environments and batch processing scenarios.
+            DownloadError and other Exception instances are logged and cause the
+            method to return False. The return value from yt-dlp's download method
+            is not currently checked.
 
         See Also:
             yt_dlp.YoutubeDL: Primary download engine documentation
