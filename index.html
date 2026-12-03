@@ -2476,8 +2476,8 @@ behavior and should not be caught.</p>
 </dl>
 </dd>
 <dt>Command Line Arguments:</dt><dd><dl class="simple">
-<dt>-f, –file (str): Path to file containing URLs, one per line.</dt><dd><p>Comments (lines starting with #) and empty lines
-are automatically ignored. Default: “links.txt”</p>
+<dt>-f, –file (str): Path to a file containing URLs, one per line.</dt><dd><p>If neither –file nor –urls is provided, links.txt
+in the current working directory is used.</p>
 </dd>
 <dt>-d, –dir (str): Target directory for downloaded files. Directory</dt><dd><p>will be created if it doesn’t exist. Can be relative
 or absolute path. Default: “downloads”</p>
@@ -2491,8 +2491,8 @@ Default: “best”</p>
 <dt>-a, –audio-only (flag): When present, downloads only the audio</dt><dd><p>track instead of video. Useful for music
 or podcast content.</p>
 </dd>
-<dt>–urls: URLs to use instead of reading file contents. The –file value,</dt><dd><p>including its default links.txt, is still validated during argument parsing.
-A missing or empty file causes an argument parsing error.</p>
+<dt>–urls (List[str]): One or more URLs provided directly. When supplied,</dt><dd><p>these URLs take precedence over –file, and no URL
+file is validated or read..</p>
 </dd>
 </dl>
 </dd>
@@ -2507,9 +2507,8 @@ is supported:</p>
 </div></blockquote>
 </dd>
 <dt>Error Handling:</dt><dd><ul class="simple">
-<li><p>FileNotFoundError: When the specified URL file doesn’t exist,
-an error message is printed to stderr but execution continues
-with an empty URL list</p></li>
+<li><p>If the selected URL file is missing, empty, unreadable, or not valid
+UTF-8, an error is printed and argument parsing exits.</p></li>
 <li><p>Other file reading errors: Generic file reading errors are
 caught and reported with the specific error details</p></li>
 <li><p>Invalid arguments: Handled by argparse with automatic help
@@ -2529,9 +2528,10 @@ message display and program termination</p></li>
 <li><p>URLs starting with ‘#’ in files are treated as comments and ignored</p></li>
 <li><p>Empty lines in URL files are automatically filtered out</p></li>
 <li><p>Whitespace around URLs is automatically stripped</p></li>
-<li><p>File reading errors are reported to stderr but don’t crash the program</p></li>
-<li><p>The –urls option completely overrides file-based URL input</p></li>
 <li><p>Path objects are used for cross-platform compatibility</p></li>
+<li><p>File input is checked and read only when –urls is not provided</p></li>
+<li><p>If no input option is provided, links.txt is used</p></li>
+<li><p>File-related errors cause argument parsing to exit</p></li>
 </ul>
 </dd>
 </dl>
