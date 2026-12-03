@@ -195,48 +195,122 @@ def run_with_file_error(monkeypatch, error, url_file):
     return config, stderr.getvalue()
 
 
-@pytest.mark.parametrize(
-    "exc_type, exc_args, expected_part",
-    [
-        (FileNotFoundError, (), "not found"),
-        (PermissionError, (), "Permission denied"),
-        (
-            UnicodeDecodeError,
-            ("utf-8", b"\x80", 0, 1, "invalid start byte"),
-            "Encoding error",
-        ),
-        (IsADirectoryError, (), "Is a directory"),
-        (OSError, (), "OS error"),
-        (ValueError, (), "Value error"),
-        (Exception, ("Some error",), "Error reading"),
-    ],
-)
-def test_parse_arguments_all_exceptions(
-    monkeypatch, exc_type, exc_args, expected_part, url_file
-):
-    """Test parsing arguments with various file-related exceptions."""
+def test_urls_work_without_default_file(tmp_path, monkeypatch):
+    """Use direct URLs without requiring links.txt."""
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["yt-dl-cli", "--urls", "https://example.com/video"],
+    )
 
-    def raise_exc(*a, **kw):
-        """Raise the exception configured for the current test case."""
-        raise exc_type(*exc_args)
-
-    monkeypatch.setattr(Path, "read_text", raise_exc)
-
-    printed = {}
-
-    def fake_print(*args, file=None, **kwargs):
-        """Capture the printed message and output stream."""
-        printed["msg"] = args[0] if args else ""
-        printed["file"] = file
-
-    monkeypatch.setattr("builtins.print", fake_print)
-
-    sys.argv = ["yt-dl-cli", "--file", str(url_file)]
     config = parse_arguments()
 
-    assert config.urls == []
-    assert (
-        expected_part in printed["msg"]
-        or Messages.CLI.FILE_NOT_FOUND(file=str(url_file)) in printed["msg"]
+    assert config.urls == ["https://example.com/video"]
+    assert not (tmp_path / "links.txt").exists()
+
+def test_urls_take_precedence_over_missing_file(tmp_path, monkeypatch):
+    """Ignore file input when direct URLs are provided."""
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "yt-dl-cli",
+            "--file",
+            "missing.txt",
+            "--urls",
+            "https://example.com/video",
+        ],
     )
-    assert printed["file"] == sys.stderr
+
+    config = parse_arguments()
+
+    assert config.urls == ["https://example.com/video"]
+
+def test_default_links_file_is_used(tmp_path, monkeypatch):
+    """Read links.txt when no URL source is specified."""
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "links.txt").write_text(
+        "https://example.com/first\n"
+        "# A comment\n"
+        "\n"
+        "https://example.com/second\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(sys, "argv", ["yt-dl-cli"])
+
+    config = parse_arguments()
+
+    assert config.urls == [
+        "https://example.com/first",
+        "https://example.com/second",
+    ]
+
+def test_missing_default_links_file_exits(tmp_path, monkeypatch, capsys):
+    """Report an error when the default URL file is missing."""
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(sys, "argv", ["yt-dl-cli"])
+
+    with pytest.raises(SystemExit) as exc_info:
+        parse_arguments()
+
+    assert exc_info.value.code == 2
+    assert "links.txt" in capsys.readouterr().err
+
+def test_missing_explicit_file_exits(tmp_path, monkeypatch, capsys):
+    """Report an error when the specified URL file is missing."""
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["yt-dl-cli", "--file", "missing.txt"],
+    )
+
+    with pytest.raises(SystemExit) as exc_info:
+        parse_arguments()
+
+    assert exc_info.value.code == 2
+    assert "missing.txt" in capsys.readouterr().err
+
+@pytest.mark.parametrize(
+    ("error", "expected_message"),
+    [
+        (PermissionError("Permission denied"), "Cannot read URL file"),
+        (OSError("Disk error"), "Cannot read URL file"),
+        (
+            UnicodeDecodeError("utf-8", b"\x80", 0, 1, "invalid byte"),
+            "not valid UTF-8",
+        ),
+    ],
+)
+def test_parse_arguments_file_read_errors(
+    tmp_path,
+    monkeypatch,
+    capsys,
+    error,
+    expected_message,
+):
+    """Exit with an error when the selected URL file cannot be read."""
+    monkeypatch.chdir(tmp_path)
+
+    url_file = tmp_path / "urls.txt"
+    url_file.write_text("https://example.com/video\n", encoding="utf-8")
+
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["yt-dl-cli", "--file", str(url_file)],
+    )
+
+    def raise_read_error(self, *args, **kwargs):
+        """Simulate a file reading error."""
+        raise error
+
+    monkeypatch.setattr(Path, "read_text", raise_read_error)
+
+    with pytest.raises(SystemExit) as exc_info:
+        parse_arguments()
+
+    assert exc_info.value.code == 2
+    assert expected_message in capsys.readouterr().err

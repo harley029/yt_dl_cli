@@ -145,11 +145,7 @@ pip install yt_dl_cli
 
 ### Quick Start
 
-The current CLI validates the default `links.txt` file even when `--urls` is supplied.
-Ensure that `links.txt` exists and is not empty, or pass an existing non-empty file with `--file`.
-
-After preparing a non-empty `links.txt` file, install the package and
-download a video:
+Install the package and download a video by passing its URL directly:
 
 ```bash
 pip install yt-dl-cli
@@ -166,12 +162,12 @@ yt-dl-cli --urls https://www.youtube.com/watch?v=dQw4w9WgXcQ --quality 720 --dir
 
 | Option               | Description                              | Example Value          |
 |----------------------|------------------------------------------|------------------------|
-| `-f`, `--file`       | File containing URLs (one per line)      | `links.txt`            |
+| `-f`, `--file`       | File containing URLs, one per line. Defaults to `links.txt` when `--urls` is not provided | `my_links.txt`            |
 | `-d`, `--dir`        | Directory to save downloaded files       | `my_videos`            |
 | `-w`, `--workers`    | Number of concurrent download workers    | `4`                    |
 | `-q`, `--quality`    | Video quality preference                 | `best`, `720`, `480`   |
 | `-a`, `--audio-only` | Download audio only                      | (flag)                 |
-| `--urls`             | URLs provided directly via CLI           | `<YouTube URL>`        |
+| `--urls`             | One or more URLs provided directly. Takes precedence over `--file` | `<YouTube URL>`        |
 
 Example:
 
@@ -189,12 +185,13 @@ yt-dlp for extraction and download.
 
 | Argument      | Validation Details                                                                                     |
 |---------------|--------------------------------------------------------------------------------------------------------|
-| `--file`      | Must refer to an existing, non-empty file. Reading it may still fail due to permissions or other errors. |
+| `--file`      | When `--urls` is not provided, the specified file—or `links.txt` by default—must exist and be non-empty. It must also be readable as UTF-8. |
 | `--dir`       | Must refer to a directory. The program attempts to create it if it does not exist. |
 | `--workers`   | Must be an integer between 1 and 10 (inclusive).                                                      |
 | `--quality`   | Must be one of: `best`, `worst`, `1080`, `720`, `480`, `360`.                                         |
 | `--urls`      | URL strings to pass to yt-dlp. |
 
+If the selected URL file is missing, empty, unreadable, or not validUTF-8, the program prints an error and exits.
 Invalid worker counts, quality values, and URL file paths can cause argument parsing to stop with an error.
 
 #### Examples
@@ -280,7 +277,7 @@ You can integrate **yt-dl-cli** directly into your Python scripts or application
 ```python
 from yt_dl_cli.main import VideoDownloader
 
-# Initialize downloader with default settings (links are in links.txt)
+# Without CLI URL arguments, read links.txt from the current working directory
 downloader = VideoDownloader()
 downloader.download()
 ```

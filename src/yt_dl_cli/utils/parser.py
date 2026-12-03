@@ -33,11 +33,9 @@ Dependencies:
 
 import argparse
 from pathlib import Path
-import sys
 from typing import List
 
 from yt_dl_cli.config.config import Config
-from yt_dl_cli.i18n.messages import Messages
 from yt_dl_cli.utils.validators import ArgValidator
 
 
@@ -67,9 +65,9 @@ def parse_arguments() -> Config:
                    behavior and should not be caught.
 
     Command Line Arguments:
-        -f, --file (str): Path to file containing URLs, one per line.
-                         Comments (lines starting with #) and empty lines
-                         are automatically ignored. Default: "links.txt"
+        -f, --file (str): Path to a file containing URLs, one per line.
+                  If neither --file nor --urls is provided, links.txt
+                  in the current working directory is used.
 
         -d, --dir (str): Target directory for downloaded files. Directory
                         will be created if it doesn't exist. Can be relative
@@ -87,9 +85,9 @@ def parse_arguments() -> Config:
                                 track instead of video. Useful for music
                                 or podcast content.
 
-        --urls: URLs to use instead of reading file contents. The --file value,
-                 including its default links.txt, is still validated during argument parsing.
-                 A missing or empty file causes an argument parsing error.
+        --urls (List[str]): One or more URLs provided directly. When supplied,
+                   these URLs take precedence over --file, and no URL
+                   file is validated or read..
 
     File Format:
         URL files should contain one URL per line. The following format
@@ -103,9 +101,8 @@ def parse_arguments() -> Config:
             https://youtube.com/watch?v=video3
 
     Error Handling:
-        - FileNotFoundError: When the specified URL file doesn't exist,
-          an error message is printed to stderr but execution continues
-          with an empty URL list
+        - If the selected URL file is missing, empty, unreadable, or not valid
+          UTF-8, an error is printed and argument parsing exits.
         - Other file reading errors: Generic file reading errors are
           caught and reported with the specific error details
         - Invalid arguments: Handled by argparse with automatic help
@@ -123,9 +120,10 @@ def parse_arguments() -> Config:
         - URLs starting with '#' in files are treated as comments and ignored
         - Empty lines in URL files are automatically filtered out
         - Whitespace around URLs is automatically stripped
-        - File reading errors are reported to stderr but don't crash the program
-        - The --urls option completely overrides file-based URL input
         - Path objects are used for cross-platform compatibility
+        - File input is checked and read only when --urls is not provided
+        - If no input option is provided, links.txt is used
+        - File-related errors cause argument parsing to exit
     """
     # Create the argument parser with descriptive help text
     parser = argparse.ArgumentParser(
@@ -138,9 +136,8 @@ def parse_arguments() -> Config:
     parser.add_argument(
         "-f",
         "--file",
-        default="links.txt",
-        type=ArgValidator.validate_url_file,
-        help="File with URLs (one per line, # for comments)",
+        default=None,
+        help="File with URLs (default: links.txt when --urls is not provided)",
     )
 
     # Define output directory option
@@ -187,58 +184,25 @@ def parse_arguments() -> Config:
     # Parse the command line arguments
     args = parser.parse_args()
 
-    # Initialize URL list
-    urls: List[str] = []
-
-    # Process URL input based on provided options
     if args.urls:
-        # Use directly provided URLs
-        urls = args.urls
+        # Direct URLs take precedence over file input.
+        urls: List[str] = args.urls
     else:
-        # Read URLs from file with comprehensive error handling
+        # Use the specified file, or links.txt when no source was provided.
+        file_name = args.file or "links.txt"
+
         try:
-            file_path = Path(args.file)
+            file_path = ArgValidator.validate_url_file(file_name)
             content = file_path.read_text(encoding="utf-8")
             urls = content.splitlines()
-        except FileNotFoundError:
-            # Handle missing file gracefully
-            print(Messages.CLI.FILE_NOT_FOUND(file=args.file), file=sys.stderr)
-        except PermissionError as e:
-            print(
-                Messages.CLI.FILE_READ_ERROR(
-                    file=args.file, error=f"Permission denied: {e}"
-                ),
-                file=sys.stderr,
-            )
-        except UnicodeDecodeError as e:
-            print(
-                Messages.CLI.FILE_READ_ERROR(
-                    file=args.file, error=f"Encoding error: {e}"
-                ),
-                file=sys.stderr,
-            )
-        except IsADirectoryError as e:
-            print(
-                Messages.CLI.FILE_READ_ERROR(
-                    file=args.file, error=f"Is a directory: {e}"
-                ),
-                file=sys.stderr,
-            )
-        except OSError as e:
-            print(
-                Messages.CLI.FILE_READ_ERROR(file=args.file, error=f"OS error: {e}"),
-                file=sys.stderr,
-            )
-        except ValueError as e:
-            print(
-                Messages.CLI.FILE_READ_ERROR(file=args.file, error=f"Value error: {e}"),
-                file=sys.stderr,
-            )
-        except Exception as e:  # pylint: disable=W0718
-            print(
-                Messages.CLI.FILE_READ_ERROR(file=args.file, error=e),
-                file=sys.stderr,
-            )
+        except argparse.ArgumentTypeError as error:
+            # Missing, non-file, or empty URL file.
+            parser.error(str(error))
+        except OSError as error:
+            # Includes permission errors and other filesystem errors.
+            parser.error(f"Cannot read URL file '{file_name}': {error}")
+        except UnicodeError as error:
+            parser.error(f"URL file '{file_name}' is not valid UTF-8: {error}")
 
     # Clean and filter the URL list
     # Remove empty lines, comments, and strip whitespace

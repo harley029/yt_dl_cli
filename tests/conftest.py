@@ -10,10 +10,17 @@ warnings.filterwarnings(
 
 @pytest.fixture(autouse=True, scope="session")
 def ensure_links_txt():
-    """Ensure links.txt exists during the test session and remove it afterward."""
+    """Create links.txt for tests only if it does not already exist."""
     path = Path("links.txt")
-    if not path.exists():
-        path.write_text("https://test.url/should/be/ignored\n")
+    created_by_fixture = not path.exists()
+
+    if created_by_fixture:
+        path.write_text(
+            "https://test.url/should/be/ignored\n",
+            encoding="utf-8",
+        )
+
     yield
-    if path.exists():
-        path.unlink()
+
+    if created_by_fixture:
+        path.unlink(missing_ok=True)

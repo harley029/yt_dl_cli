@@ -32,12 +32,18 @@ def test_config_parsing_from_args():
     assert config.audio_only is True
 
 
-def test_config_default_values(monkeypatch):
-    """ Test default config values  """
-    monkeypatch.setattr("pathlib.Path.read_text", lambda *a, **kw: "")
-    sys.argv = ["yt-dl-cli"]
+def test_config_default_values(tmp_path, monkeypatch):
+    """Test default config values."""
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "links.txt").write_text(
+        "https://example.com/video\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(sys, "argv", ["yt-dl-cli"])
+
     config = parse_arguments()
-    assert config.urls == []
+
+    assert config.urls == ["https://example.com/video"]
     assert str(config.save_dir) == "downloads"
     assert config.quality == "best"
     assert config.max_workers == 2
